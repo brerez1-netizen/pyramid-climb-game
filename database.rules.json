@@ -1,6 +1,39 @@
 {
   "rules": {
-    ".read": true,
-    ".write": true
+    ".write": "newData.child('game/state').val() === 'lobby' && !newData.child('players').exists()",
+
+    "game": {
+      ".read": true,
+      ".write": true,
+      ".validate": "newData.hasChild('state')",
+      "state": { ".validate": "newData.val() === 'lobby' || newData.val() === 'playing' || newData.val() === 'finished'" },
+      "nextEventAt": { ".validate": "newData.isNumber()" },
+      "event": {
+        ".validate": "newData.hasChildren(['text', 'effectSeconds', 'triggeredAt'])",
+        "text": { ".validate": "newData.isString() && newData.val().length <= 200" },
+        "effectSeconds": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60" },
+        "triggeredAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      },
+      "$other": { ".validate": false }
+    },
+
+    "players": {
+      ".read": true,
+      "$pid": {
+        ".write": "$pid.length <= 40",
+        ".validate": "newData.hasChildren(['name', 'icon', 'color', 'pos', 'score'])",
+        "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30" },
+        "icon": { ".validate": "newData.isString() && newData.val().length <= 16" },
+        "color": { ".validate": "newData.isString() && newData.val().length <= 16" },
+        "pos": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 27" },
+        "score": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
+        "finished": { ".validate": "newData.isBoolean()" },
+        "finishedAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "$other": { ".validate": false }
   }
 }
